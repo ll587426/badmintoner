@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>羽毛球人格测试 (复合进阶版)</title>
+<style>
+:root {
+--primary-color: #2E7D32;
+--accent-color: #FF9800;
+--text-color: #333;
+--bg-color: #f4f4f4;
+--card-bg: #fff;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+background-color: var(--bg-color);
+color: var(--text-color);
+display: flex;
+justify-content: center;
+align-items: center;
+min-height: 100vh;
+margin: 0;
+padding: 20px;
+}
+.container {
+background-color: var(--card-bg);
+border-radius: 15px;
+box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+width: 100%;
+max-width: 550px;
+overflow: hidden;
+text-align: center;
+transition: all 0.3s ease;
+}
+/* 首页样式 */
+#home-screen { padding: 0; }
+.cover-image { width: 100%; height: 200px; object-fit: cover; display: block; }
+.home-content { padding: 30px; }
+.badge { background: var(--primary-color); color: white; padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; margin-bottom: 15px; display: inline-block; }
+h1 { color: var(--primary-color); margin-bottom: 10px; font-size: 1.8rem; }
+.subtitle { color: #666; font-size: 1rem; margin-bottom: 20px; line-height: 1.5; }
+.author { color: #888; font-size: 0.9rem; margin-bottom: 25px; font-style: italic; }
+.start-btn {
+background-color: var(--primary-color);
+color: white;
+border: none;
+font-size: 1.2rem;
+padding: 15px 40px;
+border-radius: 10px;
+cursor: pointer;
+transition: all 0.2s;
+font-weight: 500;
+}
+.start-btn:hover { background-color: #1B5E20; transform: translateY(-2px); }
+
+/* 题目区域样式 */
+#quiz-screen { padding: 30px; }
+.progress-bar { height: 5px; background: #eee; width: 100%; margin-bottom: 20px; border-radius: 5px; }
+.progress-fill { height: 100%; background: var(--primary-color); width: 0%; border-radius: 5px; transition: width 0.3s ease; }
+.question-number { color: var(--primary-color); font-size: 0.9rem; margin-bottom: 10px; font-weight: 500; }
+.question-text { font-size: 1.2rem; margin: 20px 0; font-weight: bold; line-height: 1.5; }
+.options { display: flex; flex-direction: column; gap: 12px; }
+.option-btn {
+background-color: white;
+border: 2px solid var(--primary-color);
+color: var(--primary-color);
+padding: 15px;
+border-radius: 10px;
+font-size: 1rem;
+cursor: pointer;
+transition: all 0.2s;
+font-weight: 500;
+text-align: left;
+}
+.option-btn:hover { background-color: var(--primary-color); color: white; transform: translateY(-2px); }
+
+/* 结果页样式 */
+#result-screen { padding: 30px; animation: fadeIn 0.5s; }
+.result-icon { font-size: 4rem; margin-bottom: 15px; }
+.result-title { font-size: 1.5rem; color: var(--accent-color); margin: 15px 0; font-weight: bold; }
+.result-subtitle { color: #555; font-size: 1.1rem; margin-bottom: 20px; font-style: italic; }
+.result-desc { font-size: 1rem; color: #666; line-height: 1.8; text-align: left; background: #f9f9f9; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+.result-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
+.tag { background: var(--primary-color); color: white; padding: 5px 12px; border-radius: 15px; font-size: 0.85rem; }
+.restart-btn {
+background-color: var(--primary-color);
+color: white;
+border: none;
+font-size: 1rem;
+padding: 12px 30px;
+border-radius: 10px;
+cursor: pointer;
+transition: all 0.2s;
+}
+.restart-btn:hover { background-color: #1B5E20; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+<!-- 首页 -->
+<div id="home-screen">
+<img src="https://images.unsplash.com/photo-1542204165-65bf26472b9b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800" alt="羽毛球场地" class="cover-image">
+<div class="home-content">
+<div class="badge">Badminton TI Test</div>
+<h1>羽毛球人格测试 (进阶复合版)</h1>
+<p class="subtitle">你是球场上的重炮手，还是网前的雨刮器？<br>测测你的专属羽毛球人格！</p>
+<p class="author">作者：燕金的浩子！！</p>
+<button class="start-btn" onclick="startQuiz()">开始测试</button>
+</div>
+</div>
+
+<!-- 题目区域 -->
+<div id="quiz-screen" class="hidden">
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+<div class="question-number" id="question-number">第 1 / 14 题</div>
+<div id="question-container" class="question-text"></div>
+<div id="options-container" class="options"></div>
+</div>
+
+<!-- 结果区域 -->
+<div id="result-screen" class="hidden">
+<div class="badge">测试结果</div>
+<div class="result-icon" id="result-icon"></div>
+<h2 class="result-title" id="result-title"></h2>
+<p class="result-subtitle" id="result-subtitle"></p>
+<div class="result-tags" id="result-tags"></div>
+<div id="result-desc" class="result-desc"></div>
+<button class="restart-btn" onclick="restartQuiz()">再测一次</button>
+</div>
+</div>
+
+<script>
+// 题目数据 - 保持选项描述不变
+const questions = [
+{ id: 1, text: "你平时更喜欢打单打还是双打？", options: [
+{ text: "A. 单打 (1v1)，单打永远是双打的爹", scores: { singles: 3, doubles: 0, stamina: 2 } },
+{ text: "B. 双打 (2v2)，疯狗一样在网前厮杀和永远下压不起球才是最考验", scores: { singles: 0, doubles: 3, net: 2 } },
+{ text: "C. 都行，有的打就行，没得打也算", scores: { singles: 1, doubles: 1, allround: 1 } }
+]},
+{ id: 2, text: "你的打法风格更偏向哪种？", options: [
+{ text: "A. 控网强攻，敢起球你就等着被钉地板", scores: { aggressive: 3, defensive: 0, net: 2 } },
+{ text: "B. 防守反击，不仅敢起球，还敢一直起，抓推也不怕", scores: { aggressive: 0, defensive: 1, stamina: 3 } },
+{ text: "C. 拉吊突击，发接发不重要，相持过程中一个失误我就要你命", scores: { aggressive: 0, defensive: 3, stamina: 1, technique: 1 } },
+{ text: "D. 技术流，后场一致性堪比石宇奇，前场搓勾推堪比momota，极致落点，球球压线！", scores: { aggressive: 1, defensive: 1, technique: 3 } }
+]},
+{ id: 3, text: "当对手回球到后场时，你会？", options: [
+{ text: "A. 起跳杀球，杀不死的我就一直杀", scores: { backcourt: 3, power: 3, aggressive: 2 } },
+{ text: "B. 瞄着结合处或者边线吊一下找机会", scores: { backcourt: 2, technique: 2, net: 1 } },
+{ text: "C. 回高远看看对手怎么办", scores: { backcourt: 0, defensive: 2, stamina: 1 } },
+{ text: "D. 后场是哪儿，我没去过，我只知道在网前等着封网。", scores: { backcourt: -1, net: 3, doubles: 2 } }
+]},
+{ id: 4, text: "网前小球来了，你的第一反应是？", options: [
+{ text: "A. 搓！急速上网抬肘拿高点，拿到就搓！", scores: { net: 3, technique: 2, fasthands: 2 } },
+{ text: "B. 扑！我就知道你要回放，扑脸上的话那很不好意思了，不过我得分", scores: { net: 2, aggressive: 2, fasthands: 3 } },
+{ text: "C. 勾对角！别管我的勾对角质量怎么样，是不是没想到", scores: { net: 2, technique: 3, tricky: 2 } },
+{ text: "D. 推挑，先别急着来网前，请和我保持距离", scores: { net: 0, defensive: 2, backcourt: 1 } }
+]},
+{ id: 5, text: "平抽挡对攻时，你？", options: [
+{ text: "A. 打完就举拍，我不信你能把我的抽球下压回来！", scores: { fasthands: 3, drive: 3, technique: 1 } },
+{ text: "B. 变线让你跑，静打动，你还能边跑边抽过我？", scores: { drive: 2, technique: 2, aggressive: 1 } },
+{ text: "C. 挡网前，0人想跟你互抽，我不是switch！", scores: { drive: 1, net: 2, technique: 2 } },
+{ text: "D. 别抽了我害怕，为什么要这么打球", scores: { drive: 0, shy: 2, defensive: 1 } }
+]},
+{ id: 6, text: "场边有异性观看时，你？", options: [
+{ text: "A. 魅力绽放时间到，别被我的狂野杀上网吓到吧！", scores: { showoff: 3, aggressive: 2, passion: 2 } },
+{ text: "B. 紧张鼠了，我难受，别看了！", scores: { showoff: 1, shy: 3, focus: -1 } },
+{ text: "C. 啥？你说有人看我打球?我咋不知道", scores: { showoff: 0, focus: 3, consistency: 2 } },
+{ text: "D. 来欣赏我的优雅动作嘛？看我的极致落点和技术", scores: { showoff: 2, technique: 2, passion: 1 } }
+]},
+{ id: 7, text: "观众在旁边看你打球时，你会？", options: [
+{ text: "A. 爽死了，我也是有粉丝了，得分了就要喊！", scores: { passion: 3, showoff: 2, aggressive: 1 } },
+{ text: "B. 别看了我难受，我只想当个小透明，don't push me！", scores: { passion: 0, shy: 3, defensive: 2 } },
+{ text: "C. 看对面的还是看裁判的，看我也算，都一样", scores: { passion: 1, focus: 2, consistency: 2 } },
+{ text: "D. 骚操作来秀死你们，盖得都得找我进修", scores: { passion: 2, tricky: 2, showoff: 2 } }
+]},
+{ id: 8, text: "比赛到了关键分，你的心态是？", options: [
+{ text: "A. 必须赢！赢不了我能难受一辈子，除非下次打球赢了", scores: { competitive: 3, aggressive: 2, focus: 2 } },
+{ text: "B. 尽力就好，打爽了就好", scores: { competitive: 1, fun: 2, relaxed: 2 } },
+{ text: "C. 都一样，反正和我打就这样！你赢了也得服气我，你的福气！", scores: { competitive: 0, fun: 3, relaxed: 3 } },
+{ text: "D. 对手打这个点概率很高，赌是不行的，但是概率上看，算了冷静", scores: { competitive: 2, technique: 2, focus: 3 } }
+]},
+{ id: 9, text: "打完球后，你通常？", options: [
+{ text: "A. 计算花了多少钱，还有自己的进步空间和失误", scores: { analyze: 3, technique: 1 } },
+{ text: "B. 疯狂约人吃夜宵，必须打完球一起大吃一顿", scores: { analyze: 0, social: 3 } },
+{ text: "C. 简单总结，说两句今天都是你害的，然后一起猛吃", scores: { analyze: 1, social: 2 } },
+{ text: "D. 直接回家，打球已经很累了", scores: { analyze: 0, stamina: 1 } }
+]},
+{ id: 10, text: "赛后总结时，你更关注？", options: [
+{ text: "A. 技术细节和失误原因", scores: { analyze: 3, technique: 2 } },
+{ text: "B. 体能差距还有自己的体能分配问题", scores: { analyze: 2, stamina: 2 } },
+{ text: "C. 心态和情绪管理", scores: { analyze: 2, focus: 2 } },
+{ text: "D. 药王和机长是谁来着，谁知道", scores: { analyze: 0, fun: 3 } }
+]},
+{ id: 11, text: "你的体能状况如何？", options: [
+{ text: "A. 体能怪兽，巅峰林丹和我比也够呛", scores: { stamina: 3, defensive: 1 } },
+{ text: "B. 能打多拍，多少不知道，不多不少", scores: { stamina: 2 } },
+{ text: "C. 你打多拍你赢", scores: { stamina: 1, aggressive: 1 } },
+{ text: "D. 球球压线擦网，我需要啥体能", scores: { stamina: 0, technique: 2 } }
+]},
+{ id: 12, text: "你最喜欢的得分方式是？", options: [
+{ text: "A. 突击钉地板，杀人犯法，杀球不犯法！", scores: { power: 3, backcourt: 2, aggressive: 2 } },
+{ text: "B. 他们叫我momota来着，对了，我放网你为啥挑高近球让我杀", scores: { net: 3, technique: 2 } },
+{ text: "C. 放远网或者平推后转抽挡，你举拍有我快吗！", scores: { drive: 3, fasthands: 2 } },
+{ text: "D. 假动作，嘿嘿，哎呀，安全第一！怎么崴脚了。嘿嘿嘿嘿", scores: { tricky: 3, technique: 2 } }
+]},
+{ id: 13, text: "面对对手的假动作，你？", options: [
+{ text: "A.气死我了气死我了气死我了气死我了！难道我真的不适合羽毛球", scores: { tricky: 0, experience: 0, impatient: 2 } },
+{ text: "B. 好吧，被耍了，下次不会了", scores: { tricky: 1, experience: 1 } },
+{ text: "C. 我还能被你骗？", scores: { tricky: 2, experience: 2, technique: 1 } },
+{ text: "D. 我也爱用假动作，晃死你，嘿嘿", scores: { tricky: 3, experience: 2, trickylover: 3 } }
+]},
+{ id: 14, text: "你的技术特点是？", options: [
+{ text: "A. 球球压线，你别耍赖，就是界内！", scores: { technique: 3, consistency: 3 } },
+{ text: "B. 动作一致性，没想到我会劈杀吧", scores: { technique: 3, consistency: 2, tricky: 2 } },
+{ text: "C. 大力出奇迹？这叫顶级发力，我是鞭子人！", scores: { power: 3, aggressive: 2 } },
+{ text: "D. 嘿嘿，晃死你", scores: { technique: 2, tricky: 3 } }
+]}
+];
+
+// 全局分数对象
+let currentQuestion = 0;
+let scores = {};
+
+function startQuiz() {
+document.getElementById('home-screen').classList.add('hidden');
+document.getElementById('quiz-screen').classList.remove('hidden');
+// 初始化分数
+scores = {
+net: 0, backcourt: 0, drive: 0, fasthands: 0, power: 0,
+technique: 0, tricky: 0, stamina: 0, aggressive: 0,
+defensive: 0, consistency: 0, singles: 0, doubles: 0,
+allround: 0, showoff: 0, shy: 0, passion: 0, focus: 0,
+fun: 0, relaxed: 0, competitive: 0, analyze: 0,
+social: 0, technique: 0, experience: 0, impatient: 0,
+trickylover: 0
+};
+currentQuestion = 0;
+showQuestion();
+}
+
+function showQuestion() {
+const q = questions[currentQuestion];
+// 更新进度条
+const progress = ((currentQuestion + 1) / questions.length) * 100;
+document.getElementById('progress').style.width = `${progress}%`;
+// 更新题号
+document.getElementById('question-number').innerText = `第 ${currentQuestion + 1} / ${questions.length} 题`;
+// 更新题目
+document.getElementById('question-container').innerText = q.text;
+// 更新选项
+const optionsHtml = q.options.map((opt, index) => 
+`<button class="option-btn" onclick="handleAnswer(${index})">${opt.text}</button>`
+).join('');
+document.getElementById('options-container').innerHTML = optionsHtml;
+}
+
+function handleAnswer(optionIndex) {
+const q = questions[currentQuestion];
+const selectedScores = q.options[optionIndex].scores;
+// 累加分数
+for (let key in selectedScores) {
+if (scores.hasOwnProperty(key)) {
+scores[key] += selectedScores[key];
+} else {
+scores[key] = selectedScores[key];
+}
+}
+currentQuestion++;
+if (currentQuestion < questions.length) {
+showQuestion();
+} else {
+showResult();
+}
+}
+
+function showResult() {
+// 生成详细描述
+const {title, subtitle, desc, tags, icon} = generateResultDescription(scores);
+
+document.getElementById('quiz-screen').classList.add('hidden');
+document.getElementById('result-screen').classList.remove('hidden');
+document.getElementById('result-icon').innerText = icon;
+document.getElementById('result-title').innerText = title;
+document.getElementById('result-subtitle').innerText = subtitle;
+document.getElementById('result-desc').innerText = desc;
+
+// 显示标签
+const tagsHtml = tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+document.getElementById('result-tags').innerHTML = tagsHtml;
+}
+
+// 结果生成器 (核心：复合逻辑)
+function generateResultDescription(scores) {
+let mainTrait = "";
+let subTrait = "";
+let psychologicalNote = "";
+let icon = "🏸";
+let tags = [];
+
+// --- 1. 核心打法计算 ---
+let mainScore = 0;
+// 简单的复合逻辑：找出分数最高的两个维度
+
+// 检查是否为 "重炮" (后场+力量)
+if (scores.backcourt > 6 && scores.power > 5) {
+mainTrait = "后场重炮";
+subTrait = "拥有毁灭性的后场杀伤力";
+icon = "💣";
+tags.push("后场统治", "一拍定音");
+}
+else if (scores.net >= 8 && scores.backcourt <= 2) {
+mainTrait = "网前雨刮器";
+subTrait = "网前覆盖范围极大，但后场能力较弱";
+icon = "🌧️";
+tags.push("网前王者", "后场黑洞");
+}
+else if (scores.drive >= 5 && scores.fasthands >= 5) {
+mainTrait = "平抽挡狂魔";
+subTrait = "热爱高速对抗，举拍速度快";
+icon = "⚡";
+tags.push("平抽霸主", "反应神速");
+}
+else if (scores.tricky >= 6) {
+mainTrait = "诡异手法流";
+subTrait = "靠假动作和节奏变化打球";
+icon = "🎭";
+tags.push("假动作大师", "节奏掌控");
+}
+else if (scores.stamina >= 8 && scores.defensive >= 4) {
+mainTrait = "体能磨王";
+subTrait = "靠跑动和防守消耗对手";
+icon = "🦖";
+tags.push("跑不死", "防守专家");
+}
+else if (scores.technique >= 8 && scores.consistency >= 4) {
+mainTrait = "极致控制流";
+subTrait = "球球精准，落点刁钻";
+icon = "🎯";
+tags.push("球球压线", "一致性高");
+}
+else {
+// 默认混合类型
+mainTrait = "全能混合型";
+subTrait = "打法没有明显短板，风格多变";
+icon = "🏸";
+tags.push("六边形战士", "风格多变");
+}
+
+// --- 2. 心理/社交维度融合 (新增：把观众影响加入描述) ---
+// 这部分将“场边有异性/观众”的影响融入详细说明
+if (scores.showoff > scores.shy && scores.showoff > 4) {
+psychologicalNote += "在观众或异性面前表现欲极强，属于“Showoff”型人格，容易超常发挥。";
+} else if (scores.shy > scores.showoff && scores.shy > 4) {
+psychologicalNote += "在观众注视下容易紧张（叶公好龙型），更享受无人关注的技术流独处时刻。";
+} else if (scores.focus > 5) {
+psychologicalNote += "极度专注，完全无视场外环境，眼里只有球路和战术。";
+} else {
+psychologicalNote += "心态随和，打球主要为了社交和出汗，胜负心适中。";
+}
+
+// 关键分心理
+if (scores.competitive > 5) {
+psychologicalNote += " 关键分极其渴望胜利，抗压能力较强，但也容易急躁。";
+} else if (scores.relaxed > 4) {
+psychologicalNote += " 关键分心态放松，享受过程，不容易被压力击垮。";
+}
+
+// --- 3. 生成最终复合描述 ---
+// 组合主类型、副类型和心理特征
+const finalDesc = `**核心打法：** ${subTrait}
+
+**心理画像：** ${psychologicalNote}
+
+**详细球风：**
+你的测试结果显示，你是一位**${mainTrait}**。你不仅在球场上拥有${subTrait}的特点，更特别的是，你的心理素质展现了独特的反差感——${psychologicalNote}。
+
+*   **技术特点：** 你的得分手段主要依赖${scores.power > scores.technique ? '力量压制' : '细腻技术'}。${scores.aggressive > scores.defensive ? '你喜欢主动进攻，压迫对手' : '你擅长防守反击，等待对手失误'}。
+*   **体能分配：** 你的体能值为${scores.stamina}，属于${scores.stamina > 6 ? '耐力型' : '爆发型'}选手。
+*   **社交属性：** 你属于${scores.social > 3 ? '社交型' : '技术型'}球友，打完球后通常会${scores.social > 3 ? '约饭聊天' : '复盘技术细节'}。
+
+**建议：** ${generateAdvice(mainTrait)}`;
+
+return {
+title: mainTrait,
+subtitle: subTrait,
+desc: finalDesc,
+tags: tags,
+icon: icon
+};
+}
+
+// 辅助函数：生成建议
+function generateAdvice(trait) {
+const adviceMap = {
+"后场重炮": "多练习网前小球过渡，避免被对手吊球针对。",
+"网前雨刮器": "找一个强力的后场搭档，或者多练高远球。",
+"平抽挡狂魔": "注意体能分配，不要在非必要回合过度消耗。",
+"诡异手法流": "加强步法训练，确保在玩花活的同时能回位。",
+"体能磨王": "尝试增加进攻手段，不要只靠跑动，效率会更高。",
+"极致控制流": "保持耐心，利用你的落点控制消耗对手的意志力。",
+"全能混合型": "继续保持，你的风格很难被针对，享受羽毛球吧！",
+"default": "多打球，多总结，你会越来越强！"
+};
+return adviceMap[trait] || adviceMap.default;
+}
+
+function restartQuiz() {
+document.getElementById('result-screen').classList.add('hidden');
+document.getElementById('home-screen').classList.remove('hidden');
+currentQuestion = 0;
+}
+</script>
+</body>
+</html>
